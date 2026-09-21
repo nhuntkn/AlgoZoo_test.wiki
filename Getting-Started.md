@@ -42,7 +42,9 @@ JWT_ACCESS_TOKEN_EXPIRES='1d'
 JWT_REFRESH_TOKEN_EXPIRES='5d'
 JWT_TOKEN_COOKIE_EXPIRES=1000
 
-# Code execution (Run Code / Visualize)
+# Code execution (Run Code / Visualize) - required for those features.
+# Use your own Piston instance (see step 5). If this is unset, the server falls back
+# to the public Piston API, which now requires a whitelist and will reject requests.
 PISTON_API_URL="http://localhost:2000/api/v2"
 
 # Feedback emails (optional locally)
@@ -57,7 +59,7 @@ EMAIL_FROM='AlgoZoo <no-reply@your-domain.com>'
 | `MONGO_URI` | Connection string. Must point at the database that holds your users |
 | `JWT_SECRET_KEY`, `JWT_REFRESH_TOKEN_SECRET_KEY` | Signing secrets. Must not be empty |
 | `JWT_ACCESS_TOKEN_EXPIRES`, `JWT_REFRESH_TOKEN_EXPIRES` | Token lifetimes |
-| `PISTON_API_URL` | Piston endpoint used by Run Code and Visualize |
+| `PISTON_API_URL` | **Required for Run Code and Visualize.** Base URL of your Piston API, e.g. `http://localhost:2000/api/v2` for the local Docker setup. If unset, the server falls back to the public Piston API, which requires a whitelist, so code execution will fail |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Needed to email students when a trainer leaves feedback. Without them, the email step fails but the review still saves |
 
 ## 3. Start the backend
@@ -88,7 +90,7 @@ npm run dev
 
 The app runs at http://localhost:5173.
 
-## 5. (Optional) Start the code execution sandbox
+## 5. Start the code execution sandbox (needed for Run Code and Visualize)
 
 *Run Code* and *Visualize* run student code in a self-hosted [Piston](https://github.com/engineer-man/piston) container:
 
@@ -127,6 +129,7 @@ See [[Roles and Workflows]] for the rest of the flow.
 
 - **"User not found" on login**: check the email exists exactly, and that `MONGO_URI` points at the right database.
 - **Server error on login**: check that both JWT secrets are set, MongoDB is reachable, and read the backend terminal output.
+- **Run Code or Visualize fails ("Unsupported language" or a connection error)**: make sure `PISTON_API_URL` is set in `server/.env`, the Piston container is running, and the runtime for that language is installed (`curl http://localhost:2000/api/v2/runtimes` lists what is installed). Restart the server after changing `.env`.
 - **CORS errors**: make sure `APP_BASE_URL` matches the frontend origin exactly, then restart the server after editing `.env`.
 - **Registration fails on a duplicate username**: an old unique `username_1` index from a previous schema may still exist in MongoDB. Remove it and retry.
 
